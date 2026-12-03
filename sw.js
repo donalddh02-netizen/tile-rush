@@ -1,4 +1,4 @@
-var C='tilerush-v20';
+var C='tilerush-v21';
 var A=['./','index.html','bg.jpg','t1.webp','t2.webp','t3.webp','t4.webp','t5.webp','t6.webp','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(A);}).catch(function(){}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.map(function(n){if(n!==C)return caches.delete(n);}));}).then(function(){return self.clients.claim();}));});
