@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#3a2416">
+<title>Tile Rush — Oswald Dohinnon</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#2b1a10;background-image:radial-gradient(circle at 50% 0%,#7b4b2a 0%,#3a2416 45%,#1b0f08 100%);color:#fff8e7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;justify-content:center;min-height:100%}
+.wrap{width:100%;max-width:520px;padding:12px 12px 22px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:800;font-size:23px;letter-spacing:.3px;color:#fff8e7}
+.brand span{color:#e0a542}
+.stats{display:flex;gap:8px}
+.stat{background:rgba(255,248,231,.08);border:1px solid rgba(224,165,66,.35);border-radius:12px;padding:5px 12px;text-align:center;min-width:70px}
+.stat b{display:block;font-size:19px;line-height:1.15;color:#ffe9b8}
+.stat small{font-size:9px;letter-spacing:1.4px;color:#c9b391;text-transform:uppercase}
+.boardWrap{background:rgba(0,0,0,.28);border:1px solid rgba(224,165,66,.22);border-radius:22px;padding:12px;display:flex;justify-content:center;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+.board{position:relative;width:384px;height:256px;transform-origin:top center}
+.tile{position:absolute;width:60px;height:60px;margin:2px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:29px;background:linear-gradient(180deg,#fffdf6 0%,#f4e7cd 100%);border:1px solid #d9c39a;box-shadow:0 3px 0 #a8845a,0 7px 12px rgba(0,0,0,.4);cursor:pointer;transition:transform .12s,filter .15s;user-select:none}
+.tile.covered{filter:brightness(.55) saturate(.75);cursor:not-allowed}
+.tile:active{transform:translateY(2px)}
+.tile.shake{animation:sh .3s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tray{display:flex;gap:5px;justify-content:center;background:rgba(0,0,0,.3);border:1px solid rgba(224,165,66,.25);border-radius:16px;padding:9px}
+.slot{width:43px;height:45px;border-radius:9px;background:rgba(0,0,0,.35);border:1px dashed rgba(224,165,66,.3);display:flex;align-items:center;justify-content:center;font-size:23px}
+.slot.full{background:linear-gradient(180deg,#fffdf6,#f4e7cd);border:1px solid #d9c39a;box-shadow:0 2px 0 #a8845a}
+.actions{display:flex;gap:9px}
+button{flex:1;font:inherit;font-weight:800;font-size:15px;padding:13px;border-radius:14px;border:none;cursor:pointer;background:linear-gradient(180deg,#f0b455,#d9952f);color:#3a2416;box-shadow:0 4px 0 #9c6516}
+button.alt{background:rgba(255,248,231,.1);border:1px solid rgba(224,165,66,.4);color:#ffe9b8;box-shadow:none}
+button:disabled{opacity:.4}
+.overlay{position:fixed;inset:0;background:rgba(10,6,3,.86);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.hidden{display:none}
+.card{background:#3a2416;border:1px solid rgba(224,165,66,.4);border-radius:22px;padding:24px 20px;text-align:center;max-width:330px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.card h1{margin:0 0 8px;font-size:22px;color:#ffe9b8}
+.card p{margin:0 0 18px;color:#e2d2b8;font-size:15px;line-height:1.5}
+.card b{color:#ffe9b8}
+.foot{text-align:center;font-size:12px;color:#b39a76}
+.foot a{color:#e0a542;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Tile<span>Rush</span></div>
+    <div class="stats">
+      <div class="stat"><b id="score">0</b><small>Score</small></div>
+      <div class="stat"><b id="level">1</b><small>Niveau</small></div>
+    </div>
+  </header>
+  <div class="boardWrap" id="boardWrap"><div class="board" id="board"></div></div>
+  <div class="tray" id="tray"></div>
+  <div class="actions">
+    <button class="alt" id="shuffle">Mélanger (<span id="shuffleN">3</span>)</button>
+    <button id="restart">Recommencer</button>
+  </div>
+  <div class="foot">Un jeu de <a href="https://donaldwebdev.vercel.app">Oswald Dohinnon</a></div>
+</div>
+<div class="overlay hidden" id="overlay">
+  <div class="card">
+    <h1 id="ovTitle">Bravo !</h1>
+    <p id="ovText"></p>
+    <button id="ovBtn">Continuer</button>
+  </div>
+</div>
+<script>
+var SYM = ['#e94b7a','#2f9ee0','#f2b31a','#35b37e','#8b5cf6','#ef7d3b'];
+var SHAPES = ['circle','diamond','square','star','triangle','ring'];
+var T = 64, BW = 384, BH = 256;
+var boardEl=document.getElementById('board'), trayEl=document.getElementById('tray');
+var scoreEl=document.getElementById('score'), levelEl=document.getElementById('level'), shuffleNEl=document.getElementById('shuffleN');
+var overlay=document.getElementById('overlay');
+var tiles=[], slots=[], score=0, level=1, shuffles=3, lock=false, over=false;
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+function shapeSVG(kind,color){
+  var s='<svg viewBox="0 0 100 100" width="38" height="38">';
+  if(kind==='circle') s+='<circle cx="50" cy="50" r="30" fill="'+color+'"/>';
+  else if(kind==='diamond') s+='<polygon points="50,16 84,50 50,84 16,50" fill="'+color+'"/>';
+  else if(kind==='square') s+='<rect x="22" y="22" width="56" height="56" rx="10" fill="'+color+'"/>';
+  else if(kind==='star') s+='<polygon points="50,14 61,40 89,42 67,60 75,88 50,72 25,88 33,60 11,42 39,40" fill="'+color+'"/>';
+  else if(kind==='triangle') s+='<polygon points="50,18 86,80 14,80" fill="'+color+'"/>';
+  else s+='<circle cx="50" cy="50" r="28" fill="none" stroke="'+color+'" stroke-width="14"/>';
+  return s+'</svg>';
+}
+
+function build(){
+  tiles=[]; slots=[]; lock=false; over=false;
+  boardEl.innerHTML='';
+  var layers=[{c:6,r:4,ox:0,oy:0,n:21},{c:5,r:3,ox:32,oy:32,n:12},{c:4,r:2,ox:64,oy:64,n:6}];
+  var pos=[];
+  for(var li=0;li<layers.length;li++){
+    var L=layers[li], all=[];
+    for(var r=0;r<L.r;r++){for(var c=0;c<L.c;c++){all.push({x:L.ox+c*T,y:L.oy+r*T,l:li});}}
+    shuffle(all);
+    for(var k=0;k<L.n&&k<all.length;k++){pos.push(all[k]);}
+  }
+  var nSym=Math.min(SYM.length,3+(level%4));
+  var triplets=Math.floor(pos.length/3);
+  pos=pos.slice(0,triplets*3);
+  shuffle(pos);
+  var bag=[];
+  for(var i=0;i<triplets;i++){var s=i%nSym;bag.push(s,s,s);}
+  shuffle(bag);
+  for(var i=0;i<pos.length;i++){
+    var p=pos[i], el=document.createElement('div');
+    el.className='tile';
+    el.style.left=p.x+'px'; el.style.top=p.y+'px'; el.style.zIndex=p.l*10+1;
+    el.innerHTML=shapeSVG(SHAPES[bag[i]%SHAPES.length],SYM[bag[i]%SYM.length]);
+    var t={id:i,x:p.x,y:p.y,l:p.l,sym:bag[i],el:el,dead:false};
+    (function(tt){el.onclick=function(){pick(tt);};})(t);
+    boardEl.appendChild(el); tiles.push(t);
+  }
+  updateCover(); renderTray();
+  scoreEl.textContent=score; levelEl.textContent=level; shuffleNEl.textContent=shuffles;
+  document.getElementById('shuffle').disabled=(shuffles<=0);
+}
+
+function covered(t){
+  for(var i=0;i<tiles.length;i++){var o=tiles[i];
+    if(o.dead||o.l<=t.l)continue;
+    if(Math.abs(o.x-t.x)<T-1&&Math.abs(o.y-t.y)<T-1)return true;}
+  return false;
+}
+function updateCover(){
+  for(var i=0;i<tiles.length;i++){var t=tiles[i];if(t.dead)continue;
+    if(covered(t))t.el.classList.add('covered');else t.el.classList.remove('covered');}
+}
+
+function pick(t){
+  if(lock||over||t.dead)return;
+  if(covered(t)){t.el.classList.add('shake');setTimeout(function(){t.el.classList.remove('shake');},320);return;}
+  t.dead=true; t.el.remove();
+  var idx=slots.length;
+  for(var i=slots.length-1;i>=0;i--){if(slots[i].sym===t.sym){idx=i+1;break;}}
+  slots.splice(idx,0,t);
+  updateCover(); renderTray(); lock=true;
+  setTimeout(resolve,170);
+}
+
+function resolve(){
+  var counts={};
+  for(var i=0;i<slots.length;i++){counts[slots[i].sym]=(counts[slots[i].sym]||0)+1;}
+  var target=null;
+  for(var k in counts){if(counts[k]>=3){target=k;break;}}
+  if(target!==null){
+    var removed=0;
+    for(var i=slots.length-1;i>=0&&removed<3;i--){if(slots[i].sym===Number(target)){slots.splice(i,1);removed++;}}
+    score+=30*level; scoreEl.textContent=score; renderTray(); lock=false;
+    setTimeout(checkState,120); return;
+  }
+  lock=false; checkState();
+}
+
+function checkState(){
+  var remaining=0;
+  for(var i=0;i<tiles.length;i++){if(!tiles[i].dead)remaining++;}
+  if(remaining===0){win();return;}
+  if(slots.length>=7){lose();return;}
+}
+
+function renderTray(){
+  trayEl.innerHTML='';
+  for(var i=0;i<7;i++){
+    var d=document.createElement('div'); d.className='slot';
+    if(slots[i]){d.className='slot full'; d.innerHTML=shapeSVG(SHAPES[slots[i].sym%SHAPES.length],SYM[slots[i].sym%SYM.length]);}
+    trayEl.appendChild(d);
+  }
+}
+
+function win(){
+  over=true;
+  document.getElementById('ovTitle').textContent='Niveau '+level+' terminé !';
+  document.getElementById('ovText').innerHTML='Score : <b>'+score+'</b><br>Les niveaux sont infinis, la difficulté monte.';
+  document.getElementById('ovBtn').textContent='Niveau '+(level+1);
+  overlay.classList.remove('hidden');
+  document.getElementById('ovBtn').onclick=function(){overlay.classList.add('hidden');level++;shuffles=3;build();};
+}
+function lose(){
+  over=true;
+  document.getElementById('ovTitle').textContent='Plus de place !';
+  document.getElementById('ovText').innerHTML='Score : <b>'+score+'</b><br>Le plateau est remélangé, le niveau reste le même.';
+  document.getElementById('ovBtn').textContent='Réessayer';
+  overlay.classList.remove('hidden');
+  document.getElementById('ovBtn').onclick=function(){overlay.classList.add('hidden');shuffles=3;build();};
+}
+
+document.getElementById('shuffle').onclick=function(){
+  if(over||shuffles<=0||lock)return;
+  shuffles--; shuffleNEl.textContent=shuffles;
+  var pool=[];
+  for(var i=0;i<tiles.length;i++){if(!tiles[i].dead)pool.push(tiles[i].sym);}
+  for(var i=0;i<slots.length;i++){pool.push(slots[i].sym);}
+  shuffle(pool);
+  var n=0;
+  for(var i=0;i<tiles.length;i++){if(tiles[i].dead)continue;tiles[i].sym=pool[n++];tiles[i].el.innerHTML=shapeSVG(SHAPES[tiles[i].sym%SHAPES.length],SYM[tiles[i].sym%SYM.length]);}
+  slots=[]; for(var i=n;i<pool.length;i++){slots.push({sym:pool[i]});}
+  renderTray(); updateCover();
+  document.getElementById('shuffle').disabled=(shuffles<=0);
+};
+
+document.getElementById('restart').onclick=function(){
+  score=0;level=1;shuffles=3; overlay.classList.add('hidden'); build();
+};
+
+function fit(){
+  var wrap=document.getElementById('boardWrap');
+  var avail=wrap.clientWidth-24;
+  var k=Math.min(1,avail/BW);
+  boardEl.style.transform='scale('+k+')';
+  wrap.style.height=(BH*k+24)+'px';
+  wrap.style.alignItems='flex-start';
+}
+window.addEventListener('resize',fit);
+build(); fit();
+</script>
+</body>
+</html>
