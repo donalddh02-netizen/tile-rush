@@ -2,6 +2,7 @@
   "name": "Tile Rush",
   "short_name": "Tile Rush",
   "description": "Jeu de tuiles bonbon : associe trois tuiles identiques.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
