@@ -322,5 +322,16 @@ document.getElementById('pause').onclick=function(){
   document.getElementById('mPlay').textContent=started?'▶ Reprendre':'▶ Jouer';};
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
+<script>
+(function(){
+  setInterval(function(){
+    var m=document.getElementById('menu');
+    if(!m||!m.classList.contains('hidden'))return;
+    if(document.hidden)return;
+    try{if(typeof window.show_12409470==='function')window.show_12409470();}catch(e){}
+    try{if(typeof window.show_12409492==='function')window.show_12409492();}catch(e){}
+  },60000);
+})();
+</script>
 </body>
 </html>
