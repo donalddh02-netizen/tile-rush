@@ -324,7 +324,7 @@ document.getElementById('pause').onclick=function(ev){if(ev){ev.preventDefault()
   if(timerId)clearInterval(timerId);
   menu.classList.remove('hidden');
   document.getElementById('mPlay').textContent=started?'▶ Reprendre':'▶ Jouer';};
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();setInterval(function(){r.update();},60000);}).catch(function(){});var rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl)return;rl=true;location.reload();});});}
 </script>
 <script>
 (function(){
