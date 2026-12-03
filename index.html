@@ -136,7 +136,7 @@ font-size:16px;color:#a4186a;box-shadow:0 4px 10px rgba(120,20,90,.2)}
 </div>
 <script>
 var IMG=['t1.webp','t2.webp','t3.webp','t4.webp','t5.webp','t6.webp'];
-var N=6, MAXSLOT=7, MAXLEVEL=12;
+var N=6, MAXSLOT=7, MAXLEVEL=100;
 var boardEl=document.getElementById('board'), trayEl=document.getElementById('tray');
 var scoreEl=document.getElementById('score'), coinsEl=document.getElementById('coins');
 var movesEl=document.getElementById('moves'), heartsEl=document.getElementById('hearts');
@@ -169,7 +169,7 @@ function build(){
   grid=[]; slots=[]; lock=false; over=false; mode=null; started=true;
   boardEl.innerHTML='';
   var diff=Math.min(3,level-1), nSym=Math.min(IMG.length,3+diff);
-  total=42+level*6; total=total-total%3;
+  total=Math.min(120,42+level*6); total=total-total%3;
   deck=[];
   for(var t=0;t<total/3;t++){var s=t%nSym; deck.push(s,s,s);}
   shuffle(deck);
