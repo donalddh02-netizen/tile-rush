@@ -230,9 +230,9 @@ function updateHUD(){
   barEl.style.width=pct+'%';
   ['s1','s2','s3'].forEach(function(id,i){document.getElementById(id).classList.toggle('on',pct>=(i+1)*33);});
 }
-function saveBest(){ if(level>best){best=level; try{localStorage.setItem('tr_best',String(best));}catch(e){}} }
+function unlockNext(){var n=Math.min(MAXLEVEL,level+1); if(n>best){best=n; try{localStorage.setItem('tr_best',String(best));}catch(e){}}} 
 function win(){
-  over=true; if(timerId)clearInterval(timerId); saveBest(); beep(1040,.2);
+  over=true; if(timerId)clearInterval(timerId); unlockNext(); beep(1040,.2);
   document.getElementById('ovTitle').textContent='Niveau réussi !';
   document.getElementById('ovText').innerHTML='Score : <b>'+score+'</b><br>Vous passez au niveau suivant.';
   document.getElementById('ovBtn').textContent=(level<MAXLEVEL)?('Niveau '+(level+1)):'Rejouer';
@@ -285,13 +285,13 @@ document.getElementById('mPlay').onclick=function(){
   slots=[]; build();};
 document.getElementById('mLevels').onclick=function(){
   var g=document.getElementById('lvGrid'); g.innerHTML='';
-  document.getElementById('lvInfo').textContent='Niveau atteint : '+best+' sur '+MAXLEVEL;
+  document.getElementById('lvInfo').textContent='Prochain niveau : '+best+' sur '+MAXLEVEL;
   for(var i=1;i<=MAXLEVEL;i++){
-    var b=document.createElement('b'); b.textContent=i;
+    var b=document.createElement('b'); b.textContent=(i>best?'\uD83D\uDD12':i);
     if(i>best)b.className='lock';
     if(i===best)b.className+=' cur';
     (function(n){b.onclick=function(){
-      if(n>best){beep(200,.1);return;}
+      if(n>best){beep(200,.1);document.getElementById('lvInfo').textContent='Terminez le niveau '+(best-1)+' pour debloquer celui-ci.';return;}
       document.getElementById('levelsPanel').classList.add('hidden');
       menu.classList.add('hidden'); level=n; score=0; hearts=3; coins=0; hammer=3; bomb=2; rain=2; build();};})(i);
     g.appendChild(b);
