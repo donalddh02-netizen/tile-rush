@@ -7,6 +7,8 @@
 <title>Tile Rush</title>
 <meta name="monetag" content="ee36951ded6b16ba324efcbf1d9fad40">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
 <meta name="theme-color" content="#e01b6a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -247,20 +249,21 @@ function updateHUD(){
   ['s1','s2','s3'].forEach(function(id,i){document.getElementById(id).classList.toggle('on',pct>=(i+1)*33);});
 }
 function unlockNext(){var n=Math.min(MAXLEVEL,level+1); if(n>best){best=n; try{localStorage.setItem('tr_best',String(best));}catch(e){}}}
+function adNow(){try{if(typeof window.show_12409493==='function'){window.show_12409493();}}catch(e){}}
 function win(){
-  over=true; if(timerId)clearInterval(timerId); unlockNext(); beep(1040,.2);
+  over=true; if(timerId)clearInterval(timerId); unlockNext(); adNow(); beep(1040,.2);
   document.getElementById('ovTitle').textContent='Niveau terminé !';
   document.getElementById('ovText').innerHTML='Tous les objets sont assemblés.<br>Score : <b>'+score+'</b>';
   document.getElementById('ovBtn').textContent=(level<MAXLEVEL)?('Niveau '+(level+1)):'Rejouer';
   overlay.classList.remove('hidden');
   document.getElementById('ovBtn').onclick=function(){
     overlay.classList.add('hidden');
-    level=(level<MAXLEVEL)?level+1:1; build();};
+    adNow(); level=(level<MAXLEVEL)?level+1:1; build();};
 }
 function lose(reason){
   hearts--; updateHUD();
   if(hearts<=0){
-    over=true; if(timerId)clearInterval(timerId);
+    over=true; if(timerId)clearInterval(timerId); adNow();
     document.getElementById('ovTitle').textContent='Partie terminée';
     document.getElementById('ovText').innerHTML=reason+'<br>Score final : <b>'+score+'</b>';
     document.getElementById('ovBtn').textContent='Rejouer';
