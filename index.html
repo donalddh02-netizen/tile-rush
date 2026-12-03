@@ -169,7 +169,7 @@ function build(){
   grid=[]; slots=[]; lock=false; over=false; mode=null; started=true;
   boardEl.innerHTML='';
   var diff=Math.min(3,level-1), nSym=Math.min(IMG.length,3+diff);
-  total=Math.min(120,42+level*6); total=total-total%3;
+  total=48+(level-1)*50; total=total-total%3;
   deck=[];
   for(var t=0;t<total/3;t++){var s=t%nSym; deck.push(s,s,s);}
   shuffle(deck);
