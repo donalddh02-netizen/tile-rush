@@ -19,7 +19,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-background:url('bg.jpg') center/cover no-repeat,#f2a7d8;display:flex;align-items:center;justify-content:center}
+background:url('bg.jpg?v=21') center/cover no-repeat,#f2a7d8;display:flex;align-items:center;justify-content:center}
 #wrap{width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;padding:8px 10px 10px;gap:6px;position:relative}
 .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .pill{background:linear-gradient(180deg,#fff,#ffe6f4);border:3px solid #fff;border-radius:16px;
@@ -102,7 +102,7 @@ iframe[src*="n6wxm"]{left:8px!important;right:auto!important;bottom:8px!importan
   <div class="row">
     <button class="btn" id="bHammer">🔨 <span id="nH">3</span></button>
     <button class="btn" id="bBomb">💣 <span id="nB">2</span></button>
-    <button class="btn" id="bRain">🌈 <span id="nR">2</span></button>
+    <button class="btn" id="bRain">🌈 <span id="nR">2</span></button><button class="btn" id="pause2">⏸ Pause</button>
   </div>
 
   <div class="over" id="menu">
@@ -141,7 +141,7 @@ iframe[src*="n6wxm"]{left:8px!important;right:auto!important;bottom:8px!importan
   </div>
 </div>
 <script>
-var IMG=['t1.webp','t2.webp','t3.webp','t4.webp','t5.webp','t6.webp'];
+var IMG=['t1.webp?v=21','t2.webp?v=21','t3.webp?v=21','t4.webp?v=21','t5.webp?v=21','t6.webp?v=21'];
 var N=6, MAXSLOT=7, MAXLEVEL=200;
 var boardEl=document.getElementById('board'), trayEl=document.getElementById('tray');
 var scoreEl=document.getElementById('score'), coinsEl=document.getElementById('coins');
@@ -324,6 +324,7 @@ document.getElementById('pause').onclick=function(ev){if(ev){ev.preventDefault()
   if(timerId)clearInterval(timerId);
   menu.classList.remove('hidden');
   document.getElementById('mPlay').textContent=started?'▶ Reprendre':'▶ Jouer';};
+var p2=document.getElementById('pause2'); if(p2){p2.onclick=document.getElementById('pause').onclick;}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();setInterval(function(){r.update();},60000);}).catch(function(){});var rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl)return;rl=true;location.reload();});});}
 </script>
 <script>
