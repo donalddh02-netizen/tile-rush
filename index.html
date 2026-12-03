@@ -317,6 +317,7 @@ document.getElementById('howClose').onclick=function(){document.getElementById('
 document.getElementById('mSound').onclick=function(){
   soundOn=!soundOn; this.textContent=soundOn?'🔊 Son : activé':'🔇 Son : coupé'; if(soundOn)beep(700,.1);};
 document.getElementById('pause').onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}
+  try{if(typeof window.show_12409470==='function'){window.show_12409470();}}catch(e){}
   if(timerId)clearInterval(timerId);
   menu.classList.remove('hidden');
   document.getElementById('mPlay').textContent=started?'▶ Reprendre':'▶ Jouer';};
