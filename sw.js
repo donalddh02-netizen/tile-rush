@@ -1,4 +1,4 @@
-var C='tilerush-v5';
+var C='tilerush-v6';
 var A=['./','index.html','bg.jpg','t1.webp','t2.webp','t3.webp','t4.webp','t5.webp','t6.webp','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(C).then(function(c){return c.addAll(A);}).then(function(){return self.skipWaiting();}));
