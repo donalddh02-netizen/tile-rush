@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!-- popunder vignette (zone 12409470) retire : il ouvrait un onglet a chaque clic et figeait la page -->
+<script>(function(s){s.dataset.zone='12409470',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")))</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tile Rush</title>
@@ -264,11 +264,7 @@ function saveStars(lv,st){
   var cur=Number(stars[lv]||0);
   if(st>cur){stars[lv]=st; try{localStorage.setItem('tr_stars',JSON.stringify(stars));}catch(e){}}
 }
-var lastAd=0;
-function adNow(){
-  var t=Date.now(); if(t-lastAd<90000)return; lastAd=t;
-  try{if(typeof window.show_12409493==='function'){window.show_12409493();}}catch(e){}
-}
+function adNow(){try{if(typeof window.show_12409493==='function'){window.show_12409493();}}catch(e){}}
 function win(){
   over=true; if(timerId)clearInterval(timerId); unlockNext(); adNow(); beep(1040,.2);
   var st=starsFor(); saveStars(level,st);
@@ -318,6 +314,7 @@ document.getElementById('bRain').onclick=function(){
   score+=40; coins+=4; beep(520,.24); updateHUD(); if(remaining<=0)win();};
 var menu=document.getElementById('menu');
 document.getElementById('mPlay').onclick=function(){
+  try{if(started&&typeof window.show_12409470==='function'){window.show_12409470();}}catch(e){}
   menu.classList.add('hidden'); hearts=3; coins=0; hammer=3; bomb=2; rain=2; slots=[]; build();};
 document.getElementById('mLevels').onclick=function(){
   var g=document.getElementById('lvGrid'); g.innerHTML='';
@@ -340,6 +337,7 @@ document.getElementById('howClose').onclick=function(){document.getElementById('
 document.getElementById('mSound').onclick=function(){
   soundOn=!soundOn; this.textContent=soundOn?'🔊 Son : activé':'🔇 Son : coupé'; if(soundOn)beep(700,.1);};
 document.getElementById('pause').onclick=function(ev){if(ev){ev.preventDefault();ev.stopPropagation();}
+  try{if(typeof window.show_12409470==='function'){window.show_12409470();}}catch(e){}
   if(timerId)clearInterval(timerId);
   menu.classList.remove('hidden');
   document.getElementById('mPlay').textContent=started?'▶ Reprendre':'▶ Jouer';};
@@ -352,7 +350,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var m=document.getElementById('menu');
     if(!m||!m.classList.contains('hidden'))return;
     if(document.hidden)return;
-    adNow();
+    try{if(typeof window.show_12409470==='function')window.show_12409470();}catch(e){}
+    try{if(typeof window.show_12409493==='function')window.show_12409493();}catch(e){}
   },60000);
 })();
 </script>
