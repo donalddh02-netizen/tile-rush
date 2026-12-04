@@ -358,9 +358,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 </script>
 
 <script>
-/* Harnais : joue les niveaux 1 a 10 dans le vrai navigateur et compte les publicites. */
+/* Harnais : joue les niveaux 1 a 100 dans le vrai navigateur, reprend au niveau atteint, compte les publicites. */
 (function(){
   if(location.search.indexOf('autotest')<0) return;
+  var MAX=100;
   var LOG={debut:new Date().toISOString(),niveaux:[],pubs:{ouvertures:0,iframes:0,domaines:{}},fin:null};
   window.open=function(u){LOG.pubs.ouvertures++; try{var h=new URL(u,location.href).hostname;LOG.pubs.domaines[h]=(LOG.pubs.domaines[h]||0)+1;}catch(e){} return null;};
   try{
@@ -382,9 +383,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   function ecrire(){
     var pre=document.getElementById('autoresult');
     if(!pre){pre=document.createElement('pre');pre.id='autoresult';
-      pre.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#000;font:12px monospace;overflow:auto;padding:10px;white-space:pre-wrap';
+      pre.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#000;font:11px monospace;overflow:auto;padding:8px;white-space:pre-wrap';
       document.body.appendChild(pre);}
     pre.textContent=JSON.stringify(LOG,null,1);
+    try{document.title='TEST '+LOG.niveaux.length+' niveaux';}catch(e){}
   }
 
   function demarrer(n){
@@ -393,9 +395,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     boucle=setInterval(tick,110);
   }
 
-  function arreter(){
-    if(boucle){clearInterval(boucle);boucle=null;}
-  }
+  function arreter(){ if(boucle){clearInterval(boucle);boucle=null;} }
 
   function terminer(r){
     if(!courante)return;
@@ -418,10 +418,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
       setTimeout(function(){
         document.getElementById('ovBtn').click();
         setTimeout(function(){
-          if(level>10){ LOG.fin=new Date().toISOString(); ecrire(); return; }
+          if(level>MAX){ LOG.fin=new Date().toISOString(); ecrire(); return; }
           demarrer(level);
-        },1200);
-      },1200);
+        },1000);
+      },1000);
     }
   }
 
@@ -447,8 +447,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
   }
 
   setTimeout(function(){
-    demarrer(1);
-    document.getElementById('mPlay').click();
+    var d=document.getElementById('menu'); if(d)d.classList.add('hidden');
+    level=Math.max(1,Math.min(MAX,best));
+    demarrer(level);
+    build();
   },900);
 })();
 </script>
